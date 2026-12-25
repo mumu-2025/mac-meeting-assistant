@@ -1,0 +1,24 @@
+# macOS 会议语音助手依赖（路线 A：macOS 13+ ScreenCaptureKit 免装虚拟声卡）
+# Python 3.10+ 推荐；兼容 Apple Silicon (M1-M4) 与 Intel
+
+google-genai>=1.0.0
+websockets>=13.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+numpy>=1.26.0
+PyYAML>=6.0.1
+python-dotenv>=1.0.1
+httpx>=0.27.0
+soundfile>=0.12.1
+python-docx>=1.1.0
+sherpa-onnx>=1.10.0
+openpyxl>=3.1.0
+python-pptx>=1.0.0
+pymupdf>=1.24.0
+Pillow>=10.0.0
+
+# macOS CoreAudio 麦克风与 AI 播音
+sounddevice>=0.4.6
+
+# 可选：共享屏幕/录屏隐身（NSWindow.setSharingType_），安装失败不影响主程序
+# pyobjc-framework-Cocoa>=10.0

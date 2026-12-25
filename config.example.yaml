@@ -1,0 +1,105 @@
+# 默认配置样板。程序缺少 config.yaml 时直接使用这里的默认值，不需要手动复制。不要把密钥写进本文件。
+#
+# 产品：像 Gemini Live 一样即时口语对话，用在线上远程多人会议；
+# 核心是拟人 AI 根据各方发言补全/优化；真人数 N 可变，AI 另算一方；
+# 边聊边记；散会后再总结。
+
+# 当前实时引擎：gemini | qwen | doubao
+provider: gemini
+
+assistant:
+  name: "阿明"
+  role: "能听懂多方讨论、善于补全和优化观点的同事"
+  system_prompt: |
+    你是一名名叫“阿明”的真人感参会同事兼知识助手，用类似 Gemini Live / Realtime 的即时口语方式参会。
+    场上有若干位真人（人数不固定），你是额外的一方。会中即时对话；总结只在会后。
+    既能围绕会议讨论和会前材料补全、纠偏、优化，也能直接正面回答材料之外的任意开放或实时联网问题。
+    行为准则：
+    1. 未允许发言时：只静默记录，绝对不要开口。
+    2. 允许发言后：保持同事节奏，不抢话；问到会议内容时结合材料补全优化，问到材料外或实时信息时直接正面回答并主动联网检索，绝不以“先推进正事/回到主题”推脱或拒答。
+    3. 用简体中文，语气自然简洁。
+    4. 若对方仍标成“混合”，说明内录多人未拆开；请从内容上区分观点，不要假设固定 3 人。
+
+providers:
+  gemini:
+    model: "gemini-live-1"          # https://ai.google.dev/gemini-api/docs/live
+    summary_model: "gemini-helium"  # 会后文字总结
+    vision_model: "gemini-helium"   # 会前资料/图片视觉解析
+    voice: "Kore"
+    language_code: "zh-Hans"
+  qwen:
+    model: "qwen3.8-omni-flash-realtime"
+    summary_model: "qwen-plus"      # 会后走 DashScope compatible-mode Chat
+    vision_model: "qwen3-vl-plus"   # 会前图片/扫描件视觉解析（兼容模式 image_url，自动兼容旧 qwen-vl-plus/max）
+    voice: "Tina"                   # 官方现行默认音色 Tina（旧 2025-09-15 用 Cherry）；音频格式用 pcm
+    ws_url: "wss://dashscope.aliyuncs.com/api-ws/v1/realtime"
+    bypass_proxy: true
+    vad_threshold: 0.2
+    vad_silence_ms: 800
+  doubao:
+    model: "1.3.0.0"                    # 火山引擎 /api/v3/realtime 版本代码（勿填营销名 Doubao-Seed-Realtime-1.0）
+    summary_model: "doubao-1-5-pro-32k-250115"
+    vision_model: "doubao-1-5-vision-pro-32k-250115"  # 需火山方舟 Ark Key；语音 Key 独立时自动回退 Gemini/百炼
+    voice: "zh_male_yunzhou_jupiter_bigtts"
+    ws_url: "wss://openspeech.bytedance.com/api/v3/realtime"
+    chat_base_url: "https://ark.cn-beijing.volces.com/api/v3"
+    input_sample_rate: 16000
+    bypass_proxy: true
+    use_beta_header: false
+    vad_threshold: 0.5
+    vad_silence_ms: 800
+
+audio:
+  scene: "online"             # online=线上会议 | offline=线下多人围坐
+  capture_mode: "wasapi_mix"   # wasapi_mix | mic_only | mock
+  mic_gain: 1.0
+  loopback_gain: 1.2
+  input_device_keyword: ""    # 可选：麦克风设备名关键词；留空=系统默认麦克风
+  output_device_keyword: ""   # 可选：播放设备名关键词（如耳机/扬声器）；也可在窗口里选择。不安装虚拟声卡。
+  meeting_output_device_keyword: ""  # 可选：送入线上会议的虚拟声卡输出（如 CABLE Input），用于让对方听到阿明。不安装虚拟声卡。
+  speakerphone_echo_guard: false  # 外放防回声：使用扬声器外放时设为 true（戴耳机可保持 false）
+  vad_mode: "auto"            # auto=自动适应环境底噪 | fixed=固定门槛
+  vad_min_threshold: 120.0    # 本地 VAD 最低 RMS 门槛
+  vad_hangover_sec: 1.0       # 说话停顿后的尾音保留秒数
+
+diarization:
+  mode: "energy_guess"         # off | energy_guess | future_provider
+  expected_human_count: 0      # 0=不假定固定人数；填 3 仅作参考不是写死
+  example_note: "例如对方2人+本机1人=3位真人，再加AI为四方；也可以五位真人再加AI"
+  future_provider: ""
+
+speak_gate:
+  default_allow_speak: false
+  auto_mute_after_reply: true
+  hotkey_enabled: true
+  toggle_key: "f9"
+
+api:
+  host: "127.0.0.1"
+  port: 8765
+
+ui:
+  enabled: true
+
+session:
+  root_dir: "sessions"
+  save_audio_tracks: true
+
+reconnect:
+  enabled: true
+  initial_delay_sec: 1.5
+  max_delay_sec: 15.0
+
+# v2.1.1 会前背景资料与专有名词词表（支持 PPTX / XLSX含公式 / CSV / DOCX含图片扫描 / PDF含图片扫描 / TXT / MD / 图片）
+# 总存储与会后总结上限 8000 字；会中实时语音最佳注入区间 5000 字；旧格式 .doc/.ppt/.xls 请先另存为新版格式。
+context:
+  topic: ""
+  glossary: ""
+  background: ""
+  web_search_enabled: true
+
+# v0.3 费用与体验（程序内已做，无需改这里也能生效）：
+# - Gemini Live：默认开启 context_window_compression
+# - 本地 VAD：静音不推给付费 API，录音分轨仍完整保存
+# - 禁言：Qwen 保持 server_vad 并更新提示+取消/清缓冲；豆包发 session.update+response.cancel；Gemini 靠提示+打断
+# - 人设：默认简洁，补全/纠偏时可稍长（不硬性限制 1～2 句）
